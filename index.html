@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Petualangan Variabel RPG</title>
+    <!-- Menggunakan Tailwind CSS untuk desain yang super bagus dan modern -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Fira+Code:wght@500&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Fredoka', sans-serif;
+            background-color: #0f172a;
+            background-image: radial-gradient(circle at top right, #1e293b, #0f172a);
+            color: white;
+        }
+        .code-font {
+            font-family: 'Fira Code', monospace;
+        }
+        /* Animasi saat variabel berubah */
+        .pop-animation {
+            animation: pop 0.3s ease-in-out;
+        }
+        @keyframes pop {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.2); color: #fbbf24; }
+            100% { transform: scale(1); }
+        }
+        .shake-animation {
+            animation: shake 0.4s cubic-bezier(.36,.07,.19,.97) both;
+            color: #ef4444;
+        }
+        @keyframes shake {
+            10%, 90% { transform: translate3d(-1px, 0, 0); }
+            20%, 80% { transform: translate3d(2px, 0, 0); }
+            30%, 50%, 70% { transform: translate3d(-4px, 0, 0); }
+            40%, 60% { transform: translate3d(4px, 0, 0); }
+        }
+        /* Custom Scrollbar untuk console */
+        .console-scroll::-webkit-scrollbar {
+            width: 8px;
+        }
+        .console-scroll::-webkit-scrollbar-track {
+            background: #1e293b; 
+        }
+        .console-scroll::-webkit-scrollbar-thumb {
+            background: #475569; 
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center py-10 px-4">
+
+    <!-- Header -->
+    <header class="text-center mb-10">
+        <h1 class="text-4xl md:text-6xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-green-400 to-blue-500 mb-4 drop-shadow-lg">
+            ⚔️ Akademi Koding: Variabel
+        </h1>
+        <p class="text-lg text-slate-300 max-w-2xl mx-auto">
+            Variabel adalah "kotak penyimpanan" di dalam memori komputer. Mari kita lihat bagaimana variabel bekerja saat kamu memainkan game RPG mini ini!
+        </p>
+    </header>
+
+    <main class="w-full max-w-6xl grid grid-cols-1 lg:grid-cols-12 gap-8">
+        
+        <!-- KOLOM KIRI: Visualisasi Kotak Variabel -->
+        <div class="lg:col-span-5 flex flex-col gap-6">
+            <h2 class="text-2xl font-semibold text-slate-200 border-b-2 border-slate-700 pb-2">📦 Isi Memori Komputer</h2>
+            
+            <!-- Variabel 1: Teks (String) -->
+            <div class="bg-slate-800 p-6 rounded-2xl border-l-8 border-purple-500 shadow-xl relative overflow-hidden">
+                <div class="absolute top-0 right-0 bg-purple-500 text-xs font-bold px-3 py-1 rounded-bl-lg code-font">Tipe: Teks (String)</div>
+                <div class="text-purple-400 font-bold mb-1 code-font text-lg">let nama_pahlawan =</div>
+                <div class="text-3xl font-bold text-white mt-2" id="var-nama">"Arthur"</div>
+            </div>
+
+            <!-- Variabel 2: Angka (Number) - Nyawa -->
+            <div class="bg-slate-800 p-6 rounded-2xl border-l-8 border-red-500 shadow-xl relative overflow-hidden">
+                <div class="absolute top-0 right-0 bg-red-500 text-xs font-bold px-3 py-1 rounded-bl-lg code-font text-white">Tipe: Angka (Number)</div>
+                <div class="text-red-400 font-bold mb-1 code-font text-lg">let nyawa_hp =</div>
+                <div class="flex items-center gap-4 mt-2">
+                    <div class="text-4xl font-bold text-white transition-all" id="var-nyawa">100</div>
+                    <div class="flex-1 bg-slate-700 h-6 rounded-full overflow-hidden">
+                        <div id="bar-nyawa" class="bg-gradient-to-r from-red-600 to-red-400 h-full w-full transition-all duration-300"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Variabel 3: Angka (Number) - Koin -->
+            <div class="bg-slate-800 p-6 rounded-2xl border-l-8 border-yellow-500 shadow-xl relative overflow-hidden">
+                <div class="absolute top-0 right-0 bg-yellow-500 text-xs font-bold px-3 py-1 rounded-bl-lg code-font text-black">Tipe: Angka (Number)</div>
+                <div class="text-yellow-400 font-bold mb-1 code-font text-lg">let koin_emas =</div>
+                <div class="flex items-center gap-3 mt-2">
+                    <span class="text-4xl">🪙</span>
+                    <div class="text-4xl font-bold text-white transition-all" id="var-koin">0</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- KOLOM KANAN: Kontrol Game & Layar Sentuh Komputer -->
+        <div class="lg:col-span-7 flex flex-col gap-6">
+            
+            <!-- Area Bermain -->
+            <div class="bg-slate-800 rounded-2xl p-6 shadow-xl border border-slate-700">
+                <h2 class="text-2xl font-semibold text-slate-200 mb-6">🎮 Aksi Pahlawan</h2>
+                
+                <div class="flex flex-col md:flex-row gap-4 mb-6">
+                    <input type="text" id="input-nama" placeholder="Ganti nama pahlawan..." class="flex-1 bg-slate-900 border border-slate-600 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500">
+                    <button onclick="ubahNama()" class="bg-purple-600 hover:bg-purple-500 text-white font-bold py-3 px-6 rounded-xl transition-all active:scale-95 shadow-[0_4px_0_rgb(88,28,135)] hover:shadow-[0_2px_0_rgb(88,28,135)] hover:translate-y-[2px]">
+                        Ubah Nama
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <button onclick="lawanMonster()" id="btn-serang" class="bg-red-600 hover:bg-red-500 text-white font-bold py-4 px-6 rounded-xl transition-all active:scale-95 shadow-[0_4px_0_rgb(153,27,27)] hover:shadow-[0_2px_0_rgb(153,27,27)] hover:translate-y-[2px] flex items-center justify-center gap-2 text-lg">
+                        👾 Lawan Slime
+                        <span class="text-xs bg-red-800 px-2 py-1 rounded-md">-20 HP, +15 Koin</span>
+                    </button>
+                    
+                    <button onclick="beliRamuan()" id="btn-ramuan" class="bg-green-600 hover:bg-green-500 text-white font-bold py-4 px-6 rounded-xl transition-all active:scale-95 shadow-[0_4px_0_rgb(22,101,52)] hover:shadow-[0_2px_0_rgb(22,101,52)] hover:translate-y-[2px] flex items-center justify-center gap-2 text-lg">
+                        🧪 Minum Ramuan
+                        <span class="text-xs bg-green-800 px-2 py-1 rounded-md">+30 HP, -20 Koin</span>
+                    </button>
+                </div>
+                
+                <!-- Notifikasi Game Over -->
+                <div id="pesan-gameover" class="hidden mt-6 bg-red-900/50 border border-red-500 text-red-200 p-4 rounded-xl text-center">
+                    <p class="text-xl font-bold mb-2">💀 Pahlawan Kehabisan Nyawa!</p>
+                    <p>Dalam koding, kita menggunakan logika <strong>IF (nyawa <= 0)</strong> untuk mengakhiri game.</p>
+                    <button onclick="resetGame()" class="mt-4 bg-white text-red-900 font-bold py-2 px-6 rounded-lg hover:bg-slate-200 transition-colors">Main Ulang</button>
+                </div>
+            </div>
+
+            <!-- Jendela Console Log -->
+            <div class="bg-[#1e1e1e] rounded-2xl overflow-hidden shadow-2xl flex-1 flex flex-col border border-slate-700">
+                <div class="bg-[#2d2d2d] px-4 py-2 border-b border-black flex items-center gap-2">
+                    <div class="w-3 h-3 rounded-full bg-red-500"></div>
+                    <div class="w-3 h-3 rounded-full bg-yellow-500"></div>
+                    <div class="w-3 h-3 rounded-full bg-green-500"></div>
+                    <span class="ml-2 text-slate-400 text-sm code-font">Mesin_Javascript_Console.exe</span>
+                </div>
+                <div class="p-4 flex-1 max-h-[250px] overflow-y-auto console-scroll code-font text-sm text-green-400 space-y-2" id="console-log">
+                    <div class="text-slate-500">// Selamat datang di konsol!</div>
+                    <div class="text-slate-500">// Di sini kamu bisa melihat kode yang berjalan di balik tombol.</div>
+                    <div class="text-blue-300">Variabel berhasil dimuat ke dalam memori...</div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Javascript Logic -->
+    <script>
+        // --- 1. MEMBUAT VARIABEL AWAL ---
+        let nama_pahlawan = "Arthur";
+        let nyawa_hp = 100;
+        let koin_emas = 0;
+
+        // Mendapatkan elemen HTML
+        const elNama = document.getElementById('var-nama');
+        const elNyawa = document.getElementById('var-nyawa');
+        const elBarNyawa = document.getElementById('bar-nyawa');
+        const elKoin = document.getElementById('var-koin');
+        const consoleLog = document.getElementById('console-log');
+        const btnSerang = document.getElementById('btn-serang');
+        const btnRamuan = document.getElementById('btn-ramuan');
+        const gameOverMsg = document.getElementById('pesan-gameover');
+
+        // Fungsi pembantu untuk menulis ke layar hitam (console)
+        function tulisKeKonsol(teks_kode, warna = "text-green-400") {
+            const barisBaru = document.createElement('div');
+            barisBaru.className = `typing ${warna}`;
+            barisBaru.innerText = "> " + teks_kode;
+            consoleLog.appendChild(barisBaru);
+            consoleLog.scrollTop = consoleLog.scrollHeight; // Auto scroll ke bawah
+        }
+
+        // Fungsi pembantu untuk memicu animasi CSS
+        function mainkanAnimasi(elemen, namaClass) {
+            elemen.classList.remove(namaClass);
+            void elemen.offsetWidth; // Memicu reflow (restart animasi)
+            elemen.classList.add(namaClass);
+        }
+
+        // --- 2. FUNGSI UNTUK MENGUBAH VARIABEL ---
+
+        function ubahNama() {
+            const input = document.getElementById('input-nama').value;
+            if (input.trim() === "") return; // Abaikan jika kosong
+
+            // Mengubah variabel String
+            nama_pahlawan = input;
+            elNama.innerText = `"${nama_pahlawan}"`;
+            document.getElementById('input-nama').value = ""; // Kosongkan input
+            
+            mainkanAnimasi(elNama, 'pop-animation');
+            tulisKeKonsol(`nama_pahlawan = "${nama_pahlawan}";`, "text-purple-400");
+        }
+
+        function lawanMonster() {
+            if (nyawa_hp <= 0) return; // Jika mati, tidak bisa serang
+
+            // MENGUBAH VARIABEL: Pengurangan dan Penambahan Matematika
+            nyawa_hp = nyawa_hp - 20;
+            koin_emas = koin_emas + 15;
+
+            // Pastikan nyawa tidak tembus angka minus
+            if(nyawa_hp < 0) nyawa_hp = 0; 
+
+            updateTampilanGame();
+            mainkanAnimasi(elNyawa, 'shake-animation');
+            mainkanAnimasi(elKoin, 'pop-animation');
+
+            tulisKeKonsol(`nyawa_hp = nyawa_hp - 20; // Sisa: ${nyawa_hp}`, "text-red-400");
+            tulisKeKonsol(`koin_emas = koin_emas + 15; // Total: ${koin_emas}`, "text-yellow-400");
+            
+            cekKematian();
+        }
+
+        function beliRamuan() {
+            if (nyawa_hp <= 0) return;
+            
+            // Cek LOGIKA: Apakah koinnya cukup?
+            if (koin_emas >= 20) {
+                nyawa_hp = nyawa_hp + 30;
+                koin_emas = koin_emas - 20;
+
+                // Batasi nyawa maksimal 100
+                if(nyawa_hp > 100) nyawa_hp = 100;
+
+                updateTampilanGame();
+                mainkanAnimasi(elNyawa, 'pop-animation');
+                mainkanAnimasi(elKoin, 'shake-animation');
+
+                tulisKeKonsol(`koin_emas = koin_emas - 20;`, "text-yellow-400");
+                tulisKeKonsol(`nyawa_hp = nyawa_hp + 30;`, "text-green-400");
+            } else {
+                tulisKeKonsol(`// ERROR: koin_emas (${koin_emas}) kurang dari 20!`, "text-slate-400");
+                mainkanAnimasi(elKoin, 'shake-animation');
+            }
+        }
+
+        // Fungsi untuk memperbarui angka di layar dan lebar bar nyawa
+        function updateTampilanGame() {
+            elNyawa.innerText = nyawa_hp;
+            elKoin.innerText = koin_emas;
+            elBarNyawa.style.width = `${nyawa_hp}%`;
+            
+            // Ubah warna bar nyawa jika mau habis
+            if(nyawa_hp <= 30) {
+                elBarNyawa.className = "bg-gradient-to-r from-red-800 to-red-600 h-full w-full transition-all duration-300";
+            } else {
+                elBarNyawa.className = "bg-gradient-to-r from-red-600 to-red-400 h-full w-full transition-all duration-300";
+            }
+        }
+
+        // --- 3. LOGIKA KONDISIONAL (IF) ---
+        function cekKematian() {
+            if (nyawa_hp === 0) {
+                btnSerang.disabled = true;
+                btnSerang.classList.add("opacity-50", "cursor-not-allowed");
+                btnRamuan.disabled = true;
+                btnRamuan.classList.add("opacity-50", "cursor-not-allowed");
+                
+                gameOverMsg.classList.remove("hidden");
+                tulisKeKonsol(`if (nyawa_hp <= 0) { gameOver(); }`, "text-red-500");
+            }
+        }
+
+        function resetGame() {
+            // Kembalikan variabel ke nilai awal
+            nyawa_hp = 100;
+            koin_emas = 0;
+            
+            btnSerang.disabled = false;
+            btnSerang.classList.remove("opacity-50", "cursor-not-allowed");
+            btnRamuan.disabled = false;
+            btnRamuan.classList.remove("opacity-50", "cursor-not-allowed");
+            gameOverMsg.classList.add("hidden");
+            
+            updateTampilanGame();
+            tulisKeKonsol(`// GAME DIRESET`);
+            tulisKeKonsol(`nyawa_hp = 100; koin_emas = 0;`, "text-blue-300");
+        }
+    </script>
+</body>
+</html>
