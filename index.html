@@ -3,284 +3,450 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Petualangan Variabel RPG</title>
-    <!-- Menggunakan Tailwind CSS untuk desain yang super bagus dan modern -->
+    <title>Kuis Detektif Siber: Variabel</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Fira+Code:wght@500&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
     <style>
         body {
-            font-family: 'Fredoka', sans-serif;
-            background-color: #0f172a;
-            background-image: radial-gradient(circle at top right, #1e293b, #0f172a);
-            color: white;
+            font-family: 'Space Grotesk', sans-serif;
+            background-color: #020617;
+            background-image: 
+                radial-gradient(circle at 15% 50%, rgba(16, 185, 129, 0.08), transparent 25%),
+                radial-gradient(circle at 85% 30%, rgba(59, 130, 246, 0.08), transparent 25%);
+            color: #f8fafc;
         }
-        .code-font {
-            font-family: 'Fira Code', monospace;
+        .glass-panel {
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
         }
-        /* Animasi saat variabel berubah */
-        .pop-animation {
-            animation: pop 0.3s ease-in-out;
+        .btn-option {
+            transition: all 0.2s;
         }
-        @keyframes pop {
-            0% { transform: scale(1); }
-            50% { transform: scale(1.2); color: #fbbf24; }
-            100% { transform: scale(1); }
+        .btn-option:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
         }
-        .shake-animation {
-            animation: shake 0.4s cubic-bezier(.36,.07,.19,.97) both;
-            color: #ef4444;
+        .correct-ans {
+            background-color: #059669 !important;
+            border-color: #10b981 !important;
+            color: white !important;
         }
-        @keyframes shake {
-            10%, 90% { transform: translate3d(-1px, 0, 0); }
-            20%, 80% { transform: translate3d(2px, 0, 0); }
-            30%, 50%, 70% { transform: translate3d(-4px, 0, 0); }
-            40%, 60% { transform: translate3d(4px, 0, 0); }
+        .wrong-ans {
+            background-color: #dc2626 !important;
+            border-color: #ef4444 !important;
+            color: white !important;
         }
-        /* Custom Scrollbar untuk console */
-        .console-scroll::-webkit-scrollbar {
-            width: 8px;
+        /* Animasi masuk */
+        .fade-in {
+            animation: fadeIn 0.4s ease-out forwards;
         }
-        .console-scroll::-webkit-scrollbar-track {
-            background: #1e293b; 
-        }
-        .console-scroll::-webkit-scrollbar-thumb {
-            background: #475569; 
-            border-radius: 4px;
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
         }
     </style>
 </head>
-<body class="min-h-screen flex flex-col items-center py-10 px-4">
+<body class="min-h-screen flex items-center justify-center p-4">
 
-    <!-- Header -->
-    <header class="text-center mb-10">
-        <h1 class="text-4xl md:text-6xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-green-400 to-blue-500 mb-4 drop-shadow-lg">
-            ⚔️ Akademi Koding: Variabel
+    <!-- LAYAR MULAI -->
+    <div id="start-screen" class="glass-panel w-full max-w-2xl rounded-3xl p-8 text-center shadow-2xl fade-in">
+        <div class="text-6xl mb-4">🕵️‍♂️💻</div>
+        <h1 class="text-4xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-cyan-400 mb-4">
+            Misi Detektif Siber:<br>Misteri Variabel
         </h1>
-        <p class="text-lg text-slate-300 max-w-2xl mx-auto">
-            Variabel adalah "kotak penyimpanan" di dalam memori komputer. Mari kita lihat bagaimana variabel bekerja saat kamu memainkan game RPG mini ini!
+        <p class="text-slate-300 mb-8 text-lg">
+            Selamat datang, Agen! Sistem utama kita terkunci. Untuk meretasnya, kamu harus membuktikan pemahamanmu tentang "Variabel" dalam koding dengan menjawab <strong>30 pertanyaan</strong>.
         </p>
-    </header>
+        <button onclick="mulaiKuis()" class="bg-gradient-to-r from-emerald-500 to-cyan-500 hover:from-emerald-400 hover:to-cyan-400 text-white font-bold py-4 px-10 rounded-full text-xl transition-all shadow-[0_0_20px_rgba(16,185,129,0.4)] hover:scale-105">
+            Mulai Misi Peretasan
+        </button>
+    </div>
 
-    <main class="w-full max-w-6xl grid grid-cols-1 lg:grid-cols-12 gap-8">
+    <!-- LAYAR KUIS -->
+    <div id="quiz-screen" class="glass-panel w-full max-w-3xl rounded-3xl p-6 md:p-8 shadow-2xl hidden">
+        <!-- Header Kuis -->
+        <div class="flex justify-between items-center border-b border-slate-700 pb-4 mb-6">
+            <div class="text-emerald-400 font-bold tracking-widest text-sm">
+                MISI <span id="question-number">1</span> DARI 30
+            </div>
+            <div class="flex items-center gap-2">
+                <span class="text-2xl">🏆</span>
+                <span id="score-display" class="text-2xl font-bold text-white">0</span>
+            </div>
+        </div>
+
+        <!-- Progress Bar -->
+        <div class="w-full bg-slate-800 rounded-full h-2.5 mb-8 overflow-hidden">
+            <div id="progress-bar" class="bg-gradient-to-r from-emerald-400 to-cyan-400 h-2.5 rounded-full transition-all duration-300" style="width: 0%"></div>
+        </div>
+
+        <!-- Pertanyaan -->
+        <div id="question-container" class="min-h-[250px]">
+            <h2 id="question-text" class="text-2xl md:text-3xl font-semibold mb-8 text-slate-100 leading-tight">
+                Memuat pertanyaan...
+            </h2>
+
+            <!-- Pilihan Ganda -->
+            <div id="options-container" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <!-- Tombol pilihan akan di-generate oleh JS -->
+            </div>
+        </div>
+
+        <!-- Penjelasan (Muncul setelah menjawab) -->
+        <div id="explanation-box" class="hidden mt-6 p-4 rounded-xl border border-slate-600 bg-slate-800/50">
+            <div id="explanation-title" class="font-bold text-lg mb-2"></div>
+            <p id="explanation-text" class="text-slate-300"></p>
+            <button onclick="soalSelanjutnya()" class="mt-4 w-full bg-slate-700 hover:bg-slate-600 text-white font-bold py-3 px-4 rounded-lg transition-colors">
+                Lanjut ke Misi Berikutnya ➔
+            </button>
+        </div>
+    </div>
+
+    <!-- LAYAR HASIL -->
+    <div id="result-screen" class="glass-panel w-full max-w-2xl rounded-3xl p-8 text-center shadow-2xl hidden">
+        <div id="result-icon" class="text-7xl mb-4"></div>
+        <h2 class="text-4xl font-bold text-white mb-2">Misi Selesai!</h2>
+        <p class="text-slate-300 mb-6 text-lg">Kamu telah menyelesaikan semua 30 kasus koding.</p>
         
-        <!-- KOLOM KIRI: Visualisasi Kotak Variabel -->
-        <div class="lg:col-span-5 flex flex-col gap-6">
-            <h2 class="text-2xl font-semibold text-slate-200 border-b-2 border-slate-700 pb-2">📦 Isi Memori Komputer</h2>
-            
-            <!-- Variabel 1: Teks (String) -->
-            <div class="bg-slate-800 p-6 rounded-2xl border-l-8 border-purple-500 shadow-xl relative overflow-hidden">
-                <div class="absolute top-0 right-0 bg-purple-500 text-xs font-bold px-3 py-1 rounded-bl-lg code-font">Tipe: Teks (String)</div>
-                <div class="text-purple-400 font-bold mb-1 code-font text-lg">let nama_pahlawan =</div>
-                <div class="text-3xl font-bold text-white mt-2" id="var-nama">"Arthur"</div>
-            </div>
-
-            <!-- Variabel 2: Angka (Number) - Nyawa -->
-            <div class="bg-slate-800 p-6 rounded-2xl border-l-8 border-red-500 shadow-xl relative overflow-hidden">
-                <div class="absolute top-0 right-0 bg-red-500 text-xs font-bold px-3 py-1 rounded-bl-lg code-font text-white">Tipe: Angka (Number)</div>
-                <div class="text-red-400 font-bold mb-1 code-font text-lg">let nyawa_hp =</div>
-                <div class="flex items-center gap-4 mt-2">
-                    <div class="text-4xl font-bold text-white transition-all" id="var-nyawa">100</div>
-                    <div class="flex-1 bg-slate-700 h-6 rounded-full overflow-hidden">
-                        <div id="bar-nyawa" class="bg-gradient-to-r from-red-600 to-red-400 h-full w-full transition-all duration-300"></div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Variabel 3: Angka (Number) - Koin -->
-            <div class="bg-slate-800 p-6 rounded-2xl border-l-8 border-yellow-500 shadow-xl relative overflow-hidden">
-                <div class="absolute top-0 right-0 bg-yellow-500 text-xs font-bold px-3 py-1 rounded-bl-lg code-font text-black">Tipe: Angka (Number)</div>
-                <div class="text-yellow-400 font-bold mb-1 code-font text-lg">let koin_emas =</div>
-                <div class="flex items-center gap-3 mt-2">
-                    <span class="text-4xl">🪙</span>
-                    <div class="text-4xl font-bold text-white transition-all" id="var-koin">0</div>
-                </div>
-            </div>
+        <div class="bg-slate-800 rounded-2xl p-6 mb-8 inline-block w-full max-w-xs border border-slate-700">
+            <div class="text-sm text-slate-400 mb-1">Skor Akhir</div>
+            <div class="text-6xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-cyan-400" id="final-score">0</div>
+            <div class="text-sm text-slate-400 mt-1">dari 3000</div>
         </div>
 
-        <!-- KOLOM KANAN: Kontrol Game & Layar Sentuh Komputer -->
-        <div class="lg:col-span-7 flex flex-col gap-6">
-            
-            <!-- Area Bermain -->
-            <div class="bg-slate-800 rounded-2xl p-6 shadow-xl border border-slate-700">
-                <h2 class="text-2xl font-semibold text-slate-200 mb-6">🎮 Aksi Pahlawan</h2>
-                
-                <div class="flex flex-col md:flex-row gap-4 mb-6">
-                    <input type="text" id="input-nama" placeholder="Ganti nama pahlawan..." class="flex-1 bg-slate-900 border border-slate-600 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500">
-                    <button onclick="ubahNama()" class="bg-purple-600 hover:bg-purple-500 text-white font-bold py-3 px-6 rounded-xl transition-all active:scale-95 shadow-[0_4px_0_rgb(88,28,135)] hover:shadow-[0_2px_0_rgb(88,28,135)] hover:translate-y-[2px]">
-                        Ubah Nama
-                    </button>
-                </div>
-
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <button onclick="lawanMonster()" id="btn-serang" class="bg-red-600 hover:bg-red-500 text-white font-bold py-4 px-6 rounded-xl transition-all active:scale-95 shadow-[0_4px_0_rgb(153,27,27)] hover:shadow-[0_2px_0_rgb(153,27,27)] hover:translate-y-[2px] flex items-center justify-center gap-2 text-lg">
-                        👾 Lawan Slime
-                        <span class="text-xs bg-red-800 px-2 py-1 rounded-md">-20 HP, +15 Koin</span>
-                    </button>
-                    
-                    <button onclick="beliRamuan()" id="btn-ramuan" class="bg-green-600 hover:bg-green-500 text-white font-bold py-4 px-6 rounded-xl transition-all active:scale-95 shadow-[0_4px_0_rgb(22,101,52)] hover:shadow-[0_2px_0_rgb(22,101,52)] hover:translate-y-[2px] flex items-center justify-center gap-2 text-lg">
-                        🧪 Minum Ramuan
-                        <span class="text-xs bg-green-800 px-2 py-1 rounded-md">+30 HP, -20 Koin</span>
-                    </button>
-                </div>
-                
-                <!-- Notifikasi Game Over -->
-                <div id="pesan-gameover" class="hidden mt-6 bg-red-900/50 border border-red-500 text-red-200 p-4 rounded-xl text-center">
-                    <p class="text-xl font-bold mb-2">💀 Pahlawan Kehabisan Nyawa!</p>
-                    <p>Dalam koding, kita menggunakan logika <strong>IF (nyawa <= 0)</strong> untuk mengakhiri game.</p>
-                    <button onclick="resetGame()" class="mt-4 bg-white text-red-900 font-bold py-2 px-6 rounded-lg hover:bg-slate-200 transition-colors">Main Ulang</button>
-                </div>
-            </div>
-
-            <!-- Jendela Console Log -->
-            <div class="bg-[#1e1e1e] rounded-2xl overflow-hidden shadow-2xl flex-1 flex flex-col border border-slate-700">
-                <div class="bg-[#2d2d2d] px-4 py-2 border-b border-black flex items-center gap-2">
-                    <div class="w-3 h-3 rounded-full bg-red-500"></div>
-                    <div class="w-3 h-3 rounded-full bg-yellow-500"></div>
-                    <div class="w-3 h-3 rounded-full bg-green-500"></div>
-                    <span class="ml-2 text-slate-400 text-sm code-font">Mesin_Javascript_Console.exe</span>
-                </div>
-                <div class="p-4 flex-1 max-h-[250px] overflow-y-auto console-scroll code-font text-sm text-green-400 space-y-2" id="console-log">
-                    <div class="text-slate-500">// Selamat datang di konsol!</div>
-                    <div class="text-slate-500">// Di sini kamu bisa melihat kode yang berjalan di balik tombol.</div>
-                    <div class="text-blue-300">Variabel berhasil dimuat ke dalam memori...</div>
-                </div>
-            </div>
-
+        <div class="mb-8">
+            <h3 class="text-slate-400 text-sm tracking-widest mb-1">PANGKAT DETEKTIF SIBER:</h3>
+            <div id="rank-text" class="text-3xl font-bold text-emerald-400"></div>
         </div>
-    </main>
 
-    <!-- Javascript Logic -->
+        <button onclick="location.reload()" class="bg-slate-700 hover:bg-slate-600 text-white font-bold py-3 px-8 rounded-full transition-colors">
+            Mainkan Ulang
+        </button>
+    </div>
+
     <script>
-        // --- 1. MEMBUAT VARIABEL AWAL ---
-        let nama_pahlawan = "Arthur";
-        let nyawa_hp = 100;
-        let koin_emas = 0;
-
-        // Mendapatkan elemen HTML
-        const elNama = document.getElementById('var-nama');
-        const elNyawa = document.getElementById('var-nyawa');
-        const elBarNyawa = document.getElementById('bar-nyawa');
-        const elKoin = document.getElementById('var-koin');
-        const consoleLog = document.getElementById('console-log');
-        const btnSerang = document.getElementById('btn-serang');
-        const btnRamuan = document.getElementById('btn-ramuan');
-        const gameOverMsg = document.getElementById('pesan-gameover');
-
-        // Fungsi pembantu untuk menulis ke layar hitam (console)
-        function tulisKeKonsol(teks_kode, warna = "text-green-400") {
-            const barisBaru = document.createElement('div');
-            barisBaru.className = `typing ${warna}`;
-            barisBaru.innerText = "> " + teks_kode;
-            consoleLog.appendChild(barisBaru);
-            consoleLog.scrollTop = consoleLog.scrollHeight; // Auto scroll ke bawah
-        }
-
-        // Fungsi pembantu untuk memicu animasi CSS
-        function mainkanAnimasi(elemen, namaClass) {
-            elemen.classList.remove(namaClass);
-            void elemen.offsetWidth; // Memicu reflow (restart animasi)
-            elemen.classList.add(namaClass);
-        }
-
-        // --- 2. FUNGSI UNTUK MENGUBAH VARIABEL ---
-
-        function ubahNama() {
-            const input = document.getElementById('input-nama').value;
-            if (input.trim() === "") return; // Abaikan jika kosong
-
-            // Mengubah variabel String
-            nama_pahlawan = input;
-            elNama.innerText = `"${nama_pahlawan}"`;
-            document.getElementById('input-nama').value = ""; // Kosongkan input
-            
-            mainkanAnimasi(elNama, 'pop-animation');
-            tulisKeKonsol(`nama_pahlawan = "${nama_pahlawan}";`, "text-purple-400");
-        }
-
-        function lawanMonster() {
-            if (nyawa_hp <= 0) return; // Jika mati, tidak bisa serang
-
-            // MENGUBAH VARIABEL: Pengurangan dan Penambahan Matematika
-            nyawa_hp = nyawa_hp - 20;
-            koin_emas = koin_emas + 15;
-
-            // Pastikan nyawa tidak tembus angka minus
-            if(nyawa_hp < 0) nyawa_hp = 0; 
-
-            updateTampilanGame();
-            mainkanAnimasi(elNyawa, 'shake-animation');
-            mainkanAnimasi(elKoin, 'pop-animation');
-
-            tulisKeKonsol(`nyawa_hp = nyawa_hp - 20; // Sisa: ${nyawa_hp}`, "text-red-400");
-            tulisKeKonsol(`koin_emas = koin_emas + 15; // Total: ${koin_emas}`, "text-yellow-400");
-            
-            cekKematian();
-        }
-
-        function beliRamuan() {
-            if (nyawa_hp <= 0) return;
-            
-            // Cek LOGIKA: Apakah koinnya cukup?
-            if (koin_emas >= 20) {
-                nyawa_hp = nyawa_hp + 30;
-                koin_emas = koin_emas - 20;
-
-                // Batasi nyawa maksimal 100
-                if(nyawa_hp > 100) nyawa_hp = 100;
-
-                updateTampilanGame();
-                mainkanAnimasi(elNyawa, 'pop-animation');
-                mainkanAnimasi(elKoin, 'shake-animation');
-
-                tulisKeKonsol(`koin_emas = koin_emas - 20;`, "text-yellow-400");
-                tulisKeKonsol(`nyawa_hp = nyawa_hp + 30;`, "text-green-400");
-            } else {
-                tulisKeKonsol(`// ERROR: koin_emas (${koin_emas}) kurang dari 20!`, "text-slate-400");
-                mainkanAnimasi(elKoin, 'shake-animation');
+        // --- DATA 30 SOAL KUIS ---
+        const soalKuis = [
+            {
+                q: "Apa itu 'Variabel' dalam dunia koding?",
+                options: ["Sebuah virus komputer", "Kotak memori untuk menyimpan data", "Layar monitor", "Keyboard komputer"],
+                ans: 1,
+                exp: "Bayangkan variabel seperti KOTAK dengan stiker nama. Kita menggunakan kotak itu untuk menyimpan informasi/data yang bisa berubah-ubah."
+            },
+            {
+                q: "Analogi manakah yang paling tepat untuk menggambarkan Variabel?",
+                options: ["Kotak sepatu bertanda nama yang isinya bisa diganti", "Buku cetak yang tulisannya tidak bisa dihapus", "Sebuah foto", "Sebuah lagu mp3"],
+                ans: 0,
+                exp: "Kotak sepatu bertanda nama adalah analogi terbaik. 'Nama' di kotak adalah nama variabel, dan 'isi' sepatu adalah data di dalamnya."
+            },
+            {
+                q: "Jika kamu ingin membuat game dan menyimpan nama pemain, tipe data apa yang dimasukkan ke dalam variabel?",
+                options: ["Angka (Number)", "Teks (String)", "Gambar", "Warna"],
+                ans: 1,
+                exp: "Nama orang terdiri dari huruf. Dalam koding, kumpulan huruf atau kata disebut Teks (String) dan selalu diapit tanda kutip."
+            },
+            {
+                q: "Untuk menyimpan 'Skor' dalam game, tipe data apa yang harus digunakan?",
+                options: ["Angka (Number)", "Teks (String)", "Alamat Web", "Simbol"],
+                ans: 0,
+                exp: "Skor digunakan untuk menghitung (ditambah/dikurangi), jadi harus disimpan sebagai Angka (Number)."
+            },
+            {
+                q: "Perhatikan kode berikut: let nyawa = 3; \nApa nama variabelnya?",
+                options: ["let", "nyawa", "3", "="],
+                ans: 1,
+                exp: "Kata 'nyawa' adalah nama variabelnya. 'let' adalah perintah untuk membuat kotak, dan '3' adalah isinya."
+            },
+            {
+                q: "Manakah cara penulisan nama variabel yang BENAR dalam koding?",
+                options: ["skor pemain", "skor_pemain", "1skor", "skor!!"],
+                ans: 1,
+                exp: "Nama variabel TIDAK BOLEH menggunakan spasi (skor pemain), tidak boleh diawali angka (1skor), dan tidak boleh pakai simbol khusus (skor!!). Pakailah garis bawah (underscore)."
+            },
+            {
+                q: "Kenapa nama variabel TIDAK BOLEH menggunakan spasi?",
+                options: ["Biar keren", "Karena komputer akan mengira itu dua perintah yang berbeda", "Karena keyboard akan rusak", "Boleh kok pakai spasi"],
+                ans: 1,
+                exp: "Komputer membaca spasi sebagai pemisah antar perintah. 'skor pemain' akan membuat komputer bingung apakah perintahnya 'skor' atau 'pemain'."
+            },
+            {
+                q: "Berapa nilai variabel poin setelah kode ini jalan?\n let poin = 10;\n poin = poin + 5;",
+                options: ["10", "5", "15", "105"],
+                ans: 2,
+                exp: "Awalnya kotak 'poin' berisi 10. Lalu isinya dibuang dan diganti dengan perhitungan: isi lama (10) + 5. Hasil barunya adalah 15."
+            },
+            {
+                q: "Berapa nilai apel sekarang?\n let apel = 5;\n apel = apel - 2;",
+                options: ["5", "3", "7", "0"],
+                ans: 1,
+                exp: "Awalnya ada 5 apel. Kemudian kita mengurangi nilainya sebanyak 2 (5 - 2 = 3)."
+            },
+            {
+                q: "Apa tanda baca yang HARUS digunakan jika kita ingin menyimpan Teks (String) ke dalam variabel?",
+                options: ["Tanda kurung ( )", "Tanda plus +", "Tanda kutip \" \"", "Tanda tanya ?"],
+                ans: 2,
+                exp: "Tanda kutip ganda (\" \") atau tunggal (' ') memberitahu komputer bahwa isi variabel tersebut adalah tulisan, bukan perintah koding."
+            },
+            {
+                q: "Perhatikan kode: let hero = \"Arthur\"; \nKata \"Arthur\" di sini disebut sebagai...",
+                options: ["Perintah", "Angka", "Teks / String", "Error"],
+                ans: 2,
+                exp: "Karena diapit oleh tanda kutip, \"Arthur\" dikenali komputer sebagai tipe data String (Teks)."
+            },
+            {
+                q: "Apakah isi dari sebuah Variabel bisa diubah saat game sedang dimainkan?",
+                options: ["Bisa, makanya disebut Variabel (bervariasi)", "Tidak bisa, akan selalu tetap", "Bisa, tapi komputernya harus direstart", "Hanya hacker yang bisa mengubahnya"],
+                ans: 0,
+                exp: "Sifat utama variabel adalah nilainya bisa berubah-ubah kapan saja sesuai perintah, seperti skor yang bertambah saat mengumpulkan koin."
+            },
+            {
+                q: "Dalam game balap, variabel apa yang paling MUNGKIN digunakan?",
+                options: ["waktu_tempuh", "jumlah_peluru", "nama_kucing", "warna_rambut"],
+                ans: 0,
+                exp: "Dalam game balap mobil, kita perlu menghitung seberapa cepat pemain mencapai garis finish. Variabel 'waktu_tempuh' adalah pilihan yang logis."
+            },
+            {
+                q: "Pemain mengambil koin. Kode apa yang tepat untuk menambah variabel koin sebanyak 1?",
+                options: ["koin = 1", "koin = koin + 1", "koin = koin - 1", "koin + 1 = koin"],
+                ans: 1,
+                exp: "Untuk menambah nilai saat ini, formatnya adalah: [NamaKotak] = [IsiKotakLama] + [AngkaTambahan]. koin = koin + 1."
+            },
+            {
+                q: "Berapakah nilai z pada kode ini?\n let x = 5;\n let y = 5;\n let z = x + y;",
+                options: ["x", "y", "10", "55"],
+                ans: 2,
+                exp: "Komputer akan membuka isi kotak x (5) dan isi kotak y (5), lalu menjumlahkannya (5 + 5) dan menyimpannya ke dalam kotak baru bernama z."
+            },
+            {
+                q: "Apa isi dari variabel warna pada akhir kode ini?\n let warna = \"Merah\";\n warna = \"Biru\";",
+                options: ["Merah", "Biru", "MerahBiru", "Kosong"],
+                ans: 1,
+                exp: "Variabel hanya bisa menyimpan SATU nilai pada satu waktu. Saat kita memasukkan 'Biru', maka isi 'Merah' yang lama otomatis terbuang/tertimpa."
+            },
+            {
+                q: "Kenapa programmer memberi nama variabel seperti 'skor_pemain' dan bukan 'x' atau 'a'?",
+                options: ["Biar panjang kodenya", "Biar mudah dimengerti isinya tentang apa", "Karena huruf 'x' sudah dilarang", "Agar gamenya tidak lag"],
+                ans: 1,
+                exp: "Memberi nama yang jelas (deskriptif) membuat kode mudah dibaca oleh manusia lain. Bayangkan mencari kesalahan koding jika semua kotaknya bernama x, y, z, a, b!"
+            },
+            {
+                q: "Pemain meminum ramuan yang memberi 50 nyawa tambahan. Kodenya adalah:",
+                options: ["nyawa = 50", "nyawa = nyawa + 50", "nyawa = nyawa - 50", "nyawa == 50"],
+                ans: 1,
+                exp: "nyawa = nyawa + 50 artinya 'ambil nyawa saat ini, tambahkan 50, dan simpan kembali hasilnya'."
+            },
+            {
+                q: "Di bawah ini, manakah yang merupakan variabel bernilai Angka (Number)?",
+                options: ["let speed = 100;", "let nama = \"Budi\";", "let hero = \"100\";", "let warna = \"Merah\";"],
+                ans: 0,
+                exp: "100 tanpa tanda kutip adalah angka murni yang bisa digunakan untuk perhitungan matematika."
+            },
+            {
+                q: "Perhatikan kode: let umur = \"12\"; \nApakah ini angka yang bisa digunakan untuk matematika (ditambah/dikurang)?",
+                options: ["Ya, karena itu angka 12", "Tidak, karena ada tanda kutip menjadikannya teks", "Ya, asalkan komputernya canggih", "Tidak tahu"],
+                ans: 1,
+                exp: "Tanda kutip mengubah segalanya menjadi Teks (String). Jika kamu menjumlahkan \"12\" + 1, komputer akan menggabungkannya menjadi tulisan \"121\", bukan matematika 13."
+            },
+            {
+                q: "Jika sebuah variabel 'nyawa' mencapai angka 0, apa yang biasanya diperintahkan dalam game?",
+                options: ["Pemain menang", "Muncul layar Game Over", "Pemain mendapat koin", "Kecepatan bertambah"],
+                ans: 1,
+                exp: "Dalam logika game, variabel nyawa yang bernilai 0 atau kurang adalah kondisi (syarat) untuk memicu game over."
+            },
+            {
+                q: "let senjata = \"Pedang Api\";\nVariabel 'senjata' digunakan untuk menyimpan...",
+                options: ["Kekuatan senjata (Angka)", "Teks nama dari senjata", "Gambar senjata", "Jumlah peluru"],
+                ans: 1,
+                exp: "Karena isinya adalah \"Pedang Api\" (String/Teks), maka kotak ini bertugas menyimpan nama senjatanya saja."
+            },
+            {
+                q: "Bolehkah sebuah variabel menyimpan 2 nilai berbeda secara bersamaan? (Misal: 5 dan 10 sekaligus di dalam 1 kotak biasa)",
+                options: ["Boleh", "Tidak Boleh", "Boleh kalau kotak nya besar", "Boleh di hari minggu"],
+                ans: 1,
+                exp: "Variabel biasa (tipe data primitif) HANYA BISA menyimpan 1 nilai pada 1 waktu. Nilai baru akan selalu menimpa nilai yang lama."
+            },
+            {
+                q: "Berapa isi akhir dari variabel ini?\n let skor = 100;\n skor = 0;",
+                options: ["100", "1000", "0", "10"],
+                ans: 2,
+                exp: "Isi awal 100 dibuang dan diganti sepenuhnya dengan angka 0."
+            },
+            {
+                q: "Kapan kode let peluru = peluru - 1; ini biasanya dipanggil dalam game?",
+                options: ["Saat pemain berjalan", "Saat pemain melompat", "Saat pemain menekan tombol tembak", "Saat game baru mulai"],
+                ans: 2,
+                exp: "Logikanya, peluru akan berkurang satu per satu setiap kali pemain melakukan aksi menembak."
+            },
+            {
+                q: "Apa fungsi dari perintah 'let' dalam Javascript?",
+                options: ["Menghapus game", "Membuat/mendeklarasikan kotak variabel baru", "Mewarnai layar", "Mengeluarkan suara letupan"],
+                ans: 1,
+                exp: "'let' adalah kata kunci untuk memberi tahu komputer: 'Tolong buatkan aku satu kotak memori kosong yang baru'."
+            },
+            {
+                q: "let item_1 = \"Peta\"; \nBolehkah menggunakan angka di dalam nama variabel seperti di atas?",
+                options: ["Boleh, asalkan TIDAK di awal nama", "Tidak boleh sama sekali", "Harus angka semua", "Hanya angka 1 yang boleh"],
+                ans: 0,
+                exp: "Aturan nama variabel: Boleh ada angkanya (item_1, player2), tapi angka TIDAK BOLEH ditaruh di paling depan (1item, 2player itu salah)."
+            },
+            {
+                q: "Berapa banyak kotak variabel yang dibuat oleh kode ini?\n let hp = 100;\n let mana = 50;\n let armor = 10;",
+                options: ["1 Kotak", "2 Kotak", "3 Kotak", "160 Kotak"],
+                ans: 2,
+                exp: "Ada 3 perintah 'let', berarti kita membuat 3 kotak memori yang berbeda (hp, mana, dan armor)."
+            },
+            {
+                q: "Berapa nilai x sekarang?\n let x = 5;\n x = x * 2;",
+                options: ["5", "2", "10", "52"],
+                ans: 2,
+                exp: "Tanda bintang (*) dalam koding berarti kali (perkalian). Jadi isinya adalah nilai x lama (5) dikali 2, hasilnya 10."
+            },
+            {
+                q: "Kesimpulan: Apa manfaat utama menggunakan variabel?",
+                options: ["Agar komputer jadi panas", "Untuk mengingat data yang bisa berubah (seperti skor/nyawa) agar game berfungsi", "Untuk menggambar karakter", "Agar game tidak bisa didownload"],
+                ans: 1,
+                exp: "Tanpa variabel, game atau aplikasi tidak punya 'ingatan'. Komputer tidak akan tahu berapa skor kita, siapa nama kita, atau di level berapa kita berada."
             }
-        }
+        ];
 
-        // Fungsi untuk memperbarui angka di layar dan lebar bar nyawa
-        function updateTampilanGame() {
-            elNyawa.innerText = nyawa_hp;
-            elKoin.innerText = koin_emas;
-            elBarNyawa.style.width = `${nyawa_hp}%`;
+        // --- VARIABEL STATE SISTEM ---
+        let currentSoal = 0;
+        let score = 0;
+        let answered = false;
+
+        // Elemen HTML
+        const startScreen = document.getElementById('start-screen');
+        const quizScreen = document.getElementById('quiz-screen');
+        const resultScreen = document.getElementById('result-screen');
+        
+        const qText = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        const qNumber = document.getElementById('question-number');
+        const scoreDisplay = document.getElementById('score-display');
+        const progressBar = document.getElementById('progress-bar');
+        
+        const expBox = document.getElementById('explanation-box');
+        const expTitle = document.getElementById('explanation-title');
+        const expText = document.getElementById('explanation-text');
+
+        // Fungsi Memulai
+        function mulaiKuis() {
+            startScreen.classList.add('hidden');
+            quizScreen.classList.remove('hidden');
+            quizScreen.classList.add('fade-in');
             
-            // Ubah warna bar nyawa jika mau habis
-            if(nyawa_hp <= 30) {
-                elBarNyawa.className = "bg-gradient-to-r from-red-800 to-red-600 h-full w-full transition-all duration-300";
-            } else {
-                elBarNyawa.className = "bg-gradient-to-r from-red-600 to-red-400 h-full w-full transition-all duration-300";
-            }
+            // Acak soal agar tidak bosan (Opsional: hapus fungsi ini jika ingin urut)
+            // soalKuis.sort(() => Math.random() - 0.5);
+            
+            loadSoal();
         }
 
-        // --- 3. LOGIKA KONDISIONAL (IF) ---
-        function cekKematian() {
-            if (nyawa_hp === 0) {
-                btnSerang.disabled = true;
-                btnSerang.classList.add("opacity-50", "cursor-not-allowed");
-                btnRamuan.disabled = true;
-                btnRamuan.classList.add("opacity-50", "cursor-not-allowed");
+        // Fungsi Memuat Soal ke Layar
+        function loadSoal() {
+            answered = false;
+            expBox.classList.add('hidden'); // Sembunyikan penjelasan
+            optionsContainer.innerHTML = ''; // Bersihkan tombol sebelumnya
+
+            const soalSekarang = soalKuis[currentSoal];
+            
+            qNumber.innerText = currentSoal + 1;
+            qText.innerText = soalSekarang.q;
+            
+            // Update Progress bar
+            const progress = ((currentSoal) / soalKuis.length) * 100;
+            progressBar.style.width = `${progress}%`;
+
+            // Render tombol pilihan
+            soalSekarang.options.forEach((opsi, index) => {
+                const btn = document.createElement('button');
+                btn.className = "btn-option w-full bg-slate-800 border border-slate-600 hover:border-blue-400 text-slate-200 font-semibold p-4 rounded-xl text-left";
+                btn.innerHTML = `<span class="inline-block bg-slate-700 text-slate-300 rounded-md px-3 py-1 mr-3 text-sm">${String.fromCharCode(65 + index)}</span> ${opsi}`;
+                btn.onclick = () => cekJawaban(index, btn);
+                optionsContainer.appendChild(btn);
+            });
+        }
+
+        // Mengecek Jawaban Siswa
+        function cekJawaban(indexDipilih, btnElemen) {
+            if (answered) return; // Cegah klik berkali-kali
+            answered = true;
+
+            const soalSekarang = soalKuis[currentSoal];
+            const tombolTombol = optionsContainer.children;
+
+            // Highlight jawaban yang benar
+            tombolTombol[soalSekarang.ans].classList.remove('bg-slate-800', 'border-slate-600');
+            tombolTombol[soalSekarang.ans].classList.add('correct-ans');
+
+            if (indexDipilih === soalSekarang.ans) {
+                // JAWABAN BENAR
+                score += 100; // Tiap soal 100 poin
+                scoreDisplay.innerText = score;
                 
-                gameOverMsg.classList.remove("hidden");
-                tulisKeKonsol(`if (nyawa_hp <= 0) { gameOver(); }`, "text-red-500");
+                expTitle.innerHTML = "✅ TEPAT SEKALI, AGEN!";
+                expTitle.className = "font-bold text-lg mb-2 text-emerald-400";
+            } else {
+                // JAWABAN SALAH
+                btnElemen.classList.remove('bg-slate-800', 'border-slate-600');
+                btnElemen.classList.add('wrong-ans');
+                
+                expTitle.innerHTML = "❌ AKSES DITOLAK (JAWABAN SALAH)";
+                expTitle.className = "font-bold text-lg mb-2 text-red-400";
+            }
+
+            // Tampilkan penjelasan (Guru Koding Mode)
+            expText.innerText = soalSekarang.exp;
+            expBox.classList.remove('hidden');
+            expBox.classList.add('fade-in');
+        }
+
+        // Lanjut ke soal berikutnya atau tamat
+        function soalSelanjutnya() {
+            currentSoal++;
+            if (currentSoal < soalKuis.length) {
+                // Hapus animasi masuk sebelumnya agar bisa diulang
+                quizScreen.classList.remove('fade-in');
+                void quizScreen.offsetWidth; 
+                quizScreen.classList.add('fade-in');
+                
+                loadSoal();
+            } else {
+                tampilkanHasil();
             }
         }
 
-        function resetGame() {
-            // Kembalikan variabel ke nilai awal
-            nyawa_hp = 100;
-            koin_emas = 0;
-            
-            btnSerang.disabled = false;
-            btnSerang.classList.remove("opacity-50", "cursor-not-allowed");
-            btnRamuan.disabled = false;
-            btnRamuan.classList.remove("opacity-50", "cursor-not-allowed");
-            gameOverMsg.classList.add("hidden");
-            
-            updateTampilanGame();
-            tulisKeKonsol(`// GAME DIRESET`);
-            tulisKeKonsol(`nyawa_hp = 100; koin_emas = 0;`, "text-blue-300");
+        // Layar Akhir
+        function tampilkanHasil() {
+            quizScreen.classList.add('hidden');
+            resultScreen.classList.remove('hidden');
+            resultScreen.classList.add('fade-in');
+
+            document.getElementById('final-score').innerText = score;
+
+            const icon = document.getElementById('result-icon');
+            const rankText = document.getElementById('rank-text');
+
+            // Hitung persentase benar
+            const totalBenar = score / 100;
+
+            if (totalBenar === 30) {
+                icon.innerText = "👑";
+                rankText.innerText = "MASTER VARIABEL";
+                rankText.className = "text-3xl font-bold text-yellow-400";
+            } else if (totalBenar >= 20) {
+                icon.innerText = "🎖️";
+                rankText.innerText = "AGEN SENIOR";
+                rankText.className = "text-3xl font-bold text-emerald-400";
+            } else if (totalBenar >= 10) {
+                icon.innerText = "🔍";
+                rankText.innerText = "AGEN JUNIOR";
+                rankText.className = "text-3xl font-bold text-blue-400";
+            } else {
+                icon.innerText = "📝";
+                rankText.innerText = "AGEN MAGANG";
+                rankText.className = "text-3xl font-bold text-slate-400";
+            }
         }
     </script>
 </body>
